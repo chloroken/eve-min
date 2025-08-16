@@ -1,18 +1,18 @@
 # EVE-min - a client-switcher for KDE Plasma
 
-A client-switcher for [EVE Online](https://www.eveonline.com/) designed to fully-utilize the EVE client's throttling mechanics by minimizing inactive windows. This is a replacement for [EVE-O Preview](https://github.com/Proopai/eve-o-preview)'s keybound client-switching for those who use "minimize inactive clients" for the performance bump, but don't use the thumbnail preview function.
+A client-switcher for [EVE Online](https://www.eveonline.com/) designed to fully-utilize the EVE client's throttling mechanics by minimizing inactive windows. This is a replacement for [EVE-O Preview](https://github.com/Proopai/eve-o-preview)'s keybound client-switching for those who use "minimize inactive clients" for the performance bump but don't use the thumbnail preview function.
 
 **NOTE**: This tool isn't against EVE's ToS because it just switches windows. No actions touch the client.
 
 # Performance Increase
 
-Many players believe that if a window is out of focus or in another virtual desktop/workspace, it's throttled. But, if a window is out of focus but **not minimized**, it will still consume resources. Without minimizing (5 clients + max graphics), I see this message on the in-game FPS window when switching, and use over 90% of the GPU while playing:
+Many players believe that if a window is out of focus or in another virtual desktop/workspace, it's throttled. But, if a window is out of focus but **not minimized**, it will still consume resources. Without minimizing (5 clients + max graphics) I see this message on the in-game FPS window when switching and use over 90% of the GPU while playing:
 
 ![](https://i.imgur.com/DNjdWlJ.png)
 
 ![](https://i.imgur.com/WT68EQP.png) 
 
-With minimizing (5 clients + max graphics), I use less than 30% of the GPU while playing:
+With minimizing (5 clients + max graphics) I use less than 30% of the GPU while playing:
 
 ![](https://i.imgur.com/RL25rqR.png)
 
@@ -27,7 +27,7 @@ The refresh argument is combinable with others with the following syntax: `"r1"`
 # Dependencies
 
 - Wayland Display Server Protocol
-- KDE Plasma Desktop Environment
+- Kwin Compositor (comes with KDE Plasma)
 - The `curl`, `git`, and `nano` packages (you already have these)
 
 # Installation
@@ -37,7 +37,7 @@ Open a terminal and enter the following commands:
 2) `git clone https://github.com/chloroken/eve-min ~/Documents/`
 3) `nano ~/Documents/eve-min/characters.txt`
 
-Now, enter your character names in `charlist.txt` and proceed to the **Usage Guide** section below.
+Now, enter your character names in `characters.txt` and proceed to the **Usage Guide** section below.
 
 # Uninstallation
 
@@ -51,14 +51,17 @@ In KDE Plasma's `System Settings` -> `Keyboard` -> `Shortcuts`, bind the scripts
 ![](https://i.imgur.com/OQn4WRL.png) ![](https://i.imgur.com/PJ1Zw2M.png)
    
 Example shortcut ideas:
-   1) Cycling with automatic refreshing:
-       - `bash -c '~/Documents/eve-min/switch.sh "rf"'` refreshes PIDs, then cycles forward in the list
-       - `bash -c '~/Documents/eve-min/switch.sh "rb"'` refreshes PIDs, then cycles backward in the list
+   1) One-button wonder:
+      - `bash -c '~/Documents/eve-min/switch.sh "rf"'` refreshes active characters & cycles forward
    2) Targeted switching with manual refreshing:
-       - `bash -c '~/Documents/eve-min/switch.sh "r"'` refreshes the PIDs of active characters
-       - `bash -c '~/Documents/eve-min/switch.sh "1"'` switches to the first logged-in client in charlist.txt
-       - `bash -c '~/Documents/eve-min/switch.sh "2"'` switches to the second logged-in client...
-       - `bash -c '~/Documents/eve-min/switch.sh "3"'` switches to the third...
+      - `bash -c '~/Documents/eve-min/switch.sh "r"'` refreshes active characters
+      - `bash -c '~/Documents/eve-min/switch.sh "1"'` switches to the first logged-in client
+      - `bash -c '~/Documents/eve-min/switch.sh "2"'` switches to the second logged-in...
+      - `bash -c '~/Documents/eve-min/switch.sh "3"'` switches to the third...
+   3) Quick cycler with "main" button that also refreshes:
+      - `bash -c '~/Documents/eve-min/switch.sh "f"'` cycles forward
+      - `bash -c '~/Documents/eve-min/switch.sh "b"'` cycles backward
+      - `bash -c '~/Documents/eve-min/switch.sh "r1"'` switches to the main (if first in list) & refreshes active clients
 
 Example routine:
    1) Log into your EVE Online characters

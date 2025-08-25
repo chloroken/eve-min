@@ -1,8 +1,6 @@
-# EVE-min - a client-switcher for KDE Plasma
+# EVE-min - a client switcher for EVE + KDE Plasma
 
-A lightning-fast client-switcher for [EVE Online](https://www.eveonline.com/) designed to fully utilize EVE's throttling mechanics by minimizing inactive client windows.
-
-**NOTE**: This tool isn't against EVE's ToS. No actions touch the client.
+A lightning-fast client switcher for [EVE Online](https://www.eveonline.com/) designed to fully utilize EVE's throttling mechanics by minimizing inactive client windows. **EVE-min** can also perform blanket actions like killing or minimizing all EVE clients. This tool is congruent with EVE's ToS because no actions touch the client.
 
 # Performance Increase
 
@@ -28,20 +26,21 @@ With minimizing (5 clients + max graphics) I use less than 30% of the GPU while 
    - `"m"` minimizes all clients
    - `"k"` kills all clients
 
-**Combination Flags**: The `"r"` flag can be appended to target flags, like `"rf"`, `"rb"`, `"r1"`, and `"r5"` to perform both actions at once, avoiding the need for a dedicated refresh button. However, be aware that **refreshing with every switch will have a negative performance impact**. For the fastest-possible switching, don't use combination flags.
+**Combination Flags**: The `"r"` flag can be prepended to target flags like `"rf"`, `"rb"`, `"r1"`, and `"r5"` to perform both actions at once, avoiding the need for a dedicated refresh button. However, be aware that **refreshing with every switch will have a negative performance impact**. Unless performance doesn't matter to you, use combination flags sparingly.
 
 # Dependencies
 
-- [Kwin Compositor](https://github.com/KDE/kwin) *(comes with the [KDE Plasma](https://kde.org/plasma-desktop/) Desktop Environment)*
+- [Kwin Compositor](https://github.com/KDE/kwin) *(comes with the [KDE Plasma Desktop Environment](https://kde.org/plasma-desktop/))*
 - The `curl` and `git` packages *(you already have these)*
 
 # Installation
 
-Open a terminal and enter the following commands:
-1) `curl -s -L https://github.com/jinliu/kdotool/releases/download/v0.2.2-pre/kdotool.tar.gz | sudo tar xf - -C /usr/local/bin/`
-2) `git clone https://github.com/chloroken/eve-min ~/Documents/`
-
-Now, open up `~/Documents/eve-min/characters.txt` with a text editor, add your characters, and proceed to the **Usage Guide** section below.
+1) Install `kdotool` with this console command (one line):
+   - `curl -s -L https://github.com/jinliu/kdotool/releases/download/v0.2.2-pre/kdotool.tar.gz | sudo tar xf - -C /usr/local/bin/`
+2) Download the **EVE-min** repository with this console command:
+   - `git clone https://github.com/chloroken/eve-min ~/Documents/`
+4) Use a text editor to open `~/Documents/eve-min/characters.txt` and add your characters
+5) Proceed to the **Usage Guide** section below
 
 # Uninstallation
 
@@ -50,7 +49,9 @@ Now, open up `~/Documents/eve-min/characters.txt` with a text editor, add your c
 
 # Usage Guide
 
-In KDE Plasma's `System Settings` -> `Keyboard` -> `Shortcuts`, bind the scripts to hotkeys.
+In KDE Plasma's `System Settings` → `Keyboard` → `Shortcuts`, bind the scripts with the following format:
+   - `bash -c '~/Documents/eve-min/switch.sh "<flag>"'`
+   - Replace `<flag>` with the desired flag
 
 ![](https://i.imgur.com/OQn4WRL.png) ![](https://i.imgur.com/PJ1Zw2M.png)
    

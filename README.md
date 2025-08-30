@@ -1,32 +1,51 @@
 # EVE-min - a client switcher for EVE + KDE Plasma
 
-A lightning-fast client switcher for [EVE Online](https://www.eveonline.com/) designed to fully utilize EVE's throttling mechanics by minimizing inactive client windows. **EVE-min** can also perform blanket actions like killing or minimizing all EVE clients. This tool is congruent with EVE's ToS because no actions touch the client.
+A client switcher for [EVE Online](https://www.eveonline.com/) designed to fully utilize EVE's throttling mechanics by minimizing inactive client windows. **EVE-min** can also perform blanket actions like killing or minimizing all EVE clients. This tool is congruent with EVE's ToS because no actions touch the client.
 
-# Performance Increase
+# EVE's Throttling Mechanics
 
-Many players believe that if a window is out of focus or in another virtual desktop/workspace, it's throttled. But, if a window is out of focus but **not minimized**, it will still consume resources. Without minimizing (5 clients + max graphics) I see this message on the in-game FPS window when switching and use over 90% of the GPU while playing:
+### Out of Focus vs. Hidden
+Many players believe that if an EVE client's window is out of focus or in another virtual desktop/workspace, that window will be throttled for performance purposes. But if a window is out of focus but **not minimized**, it will only be partially throttled.
 
-![](https://i.imgur.com/DNjdWlJ.png)
+<div align="center">
+   
+![](https://i.imgur.com/DNjdWlJ.png)</div>
+On the other hand, minimizing a client will trigger both layers of throttling: "Not focused" and "Window hidden". When fully-throttled, an EVE client will consume virtually zero resources from the GPU. Therefore minimizing inactive windows dramatically boosts peformance while multiboxing.
 
-![](https://i.imgur.com/WT68EQP.png) 
+<div align="center">
 
-With minimizing (5 clients + max graphics) I use less than 30% of the GPU while playing:
+![](https://i.imgur.com/RL25rqR.png)</div>
 
-![](https://i.imgur.com/RL25rqR.png)
+### Demonstration (5 clients + max graphics)
 
-![](https://i.imgur.com/NxriGDH.png)
+Without minimizing I use over 90% of the GPU while multiboxing:
+
+<div align="center">
+
+![](https://i.imgur.com/WT68EQP.png)</div>
+
+With minimizing I use less than 30% of the GPU while multiboxing:
+
+<div align="center">
+   
+![](https://i.imgur.com/NxriGDH.png)</div>
 
 # How It Works
 
-**EVE-min** uses flags to determine behavior:
+**EVE-min** is a script that you can run as a command to manipulate your EVE clients. The script does nothing on its own and must be provided flags to indicate which behavior or combination of behaviors you'd like to enact. The flags are as follows:
 
    - `"r"` refreshes active clients
-   - `"f"` and `"b"` cycle forward and backward
+      - This command creates a list of currently-logged-in clients
+      - The list is used by other commands
+      - Any clients listed in `blocklist.txt` will be ignored
+   - `"f"` and `"b"` cycle forward and backward through clients
    - `"1"`, `"3"`, and `"12"` target specific clients
-   - `"m"` minimizes all clients
-   - `"k"` kills all clients
+      - This command will look for the Nth active character
+      - This uses the order listed `characters.txt`
+   - `"m"` minimizes all clients, ignoring `blocklist.txt`
+   - `"k"` kills all clients, ignoring `blocklist.txt`
 
-**Combination Flags**: The `"r"` flag can be prepended to target flags like `"rf"`, `"rb"`, `"r1"`, and `"r5"` to perform both actions at once, avoiding the need for a dedicated refresh button. However, be aware that **refreshing with every switch will have a negative performance impact**. Unless performance doesn't matter to you, use combination flags sparingly.
+**Combination Flags**: The `"r"` flag can be prepended to target flags like `"rf"`, `"rb"`, `"r1"`, and `"r5"` to perform both actions at once, avoiding the need for a dedicated refresh button. However, be aware that **refreshing slows down switches**. Unless performance doesn't matter to you, use combination flags sparingly.
 
 # Dependencies
 
@@ -49,13 +68,25 @@ With minimizing (5 clients + max graphics) I use less than 30% of the GPU while 
 
 # Usage Guide
 
+### Setting up Shortcuts
+
 In KDE Plasma's `System Settings` → `Keyboard` → `Shortcuts`, bind the scripts with the following format:
    - `bash -c '~/Documents/eve-min/switch.sh "<flag>"'`
    - Replace `<flag>` with the desired flag
 
-![](https://i.imgur.com/OQn4WRL.png) ![](https://i.imgur.com/PJ1Zw2M.png)
+<div align="center">
    
-Example shortcut ideas:
+*Adding a new shortcut:*
+
+![](https://i.imgur.com/OQn4WRL.png)
+
+*Defining the shortcut command & keybind:*
+
+![](https://i.imgur.com/PJ1Zw2M.png)
+
+</div>
+
+### Example shortcut ideas:
    1) One-button wonder:
       - `bash -c '~/Documents/eve-min/switch.sh "rf"'` refreshes active characters & cycles forward
    2) Targeted switching with manual refreshing:
@@ -68,7 +99,7 @@ Example shortcut ideas:
       - `bash -c '~/Documents/eve-min/switch.sh "b"'` cycles backward
       - `bash -c '~/Documents/eve-min/switch.sh "r1"'` switches to first char & refreshes clients
 
-Example routine:
+### Example routine:
    1) Log into your EVE Online characters
    2) Use any shortcut with the `"r"` flag
    3) Use your keybinds to switch between clients

@@ -1,6 +1,6 @@
 # EVE-min - a client switcher for EVE + KDE Plasma
 
-A client switcher for [EVE Online](https://www.eveonline.com/) designed to fully utilize EVE's throttling mechanics by minimizing inactive client windows. **EVE-min** can also perform blanket actions like killing or minimizing all EVE clients. This tool is congruent with EVE's ToS because no actions touch the client.
+A client switcher for [EVE Online](https://www.eveonline.com/) designed to fully utilize EVE's throttling mechanics by minimizing inactive client windows with dbus commands via KWin scripts. **EVE-min** can also perform blanket actions like killing or minimizing all EVE clients. This tool is congruent with EVE's ToS because no actions touch the client.
 
 # EVE's Throttling Mechanics
 
@@ -59,6 +59,7 @@ With minimizing I use less than 30% of the GPU while multiboxing:
 2) Download the **EVE-min** repository with this console command:
    - `git clone https://github.com/chloroken/eve-min ~/Documents/`
 4) Use a text editor to open `~/Documents/eve-min/characters.txt` and add your characters
+   - The order is important. When refreshing "active characters", this order is used.
 5) Proceed to the **Usage Guide** section below
 
 # Uninstallation
@@ -113,3 +114,5 @@ In KDE Plasma's `System Settings` → `Keyboard` → `Shortcuts`, bind the scrip
 5) ~~Allow for higher-count targeted switching (stops at 9 now)~~
 6) ~~Add `"m"` flag to minimize all clients~~
 7) ~~Add `"k"` flag to kill all clients~~
+8) ~~Refactor using dbus for speed~~
+9) ~~Fix cycling issues~~

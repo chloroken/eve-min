@@ -1,4 +1,4 @@
-# EVE-min - a client switcher for EVE + KDE Plasma
+# EVE-min - a flexible Linux EVE client switcher
 
 A client switcher for [EVE Online](https://www.eveonline.com/) designed to fully utilize EVE's throttling mechanics by minimizing inactive client windows with dbus commands via KWin scripts. **EVE-min** can also perform blanket actions like killing or minimizing all EVE clients. This tool is congruent with EVE's ToS because no actions touch the client.
 
@@ -36,36 +36,37 @@ With minimizing I use less than 30% of the GPU while multiboxing:
 
    - `"r"` refreshes active clients
       - This command creates a list of currently-logged-in clients
-      - The list is used by other commands
-      - Any clients listed in `blocklist.txt` will be ignored
+      - The list is then used by other commands
    - `"f"` and `"b"` cycle forward and backward through clients
    - `"1"`, `"3"`, and `"12"` target specific clients
       - This command will look for the Nth active character
       - This uses the order listed `characters.txt`
-   - `"m"` minimizes all clients, ignoring `blocklist.txt`
-   - `"k"` kills all clients, ignoring `blocklist.txt`
+   - `"m"` minimizes all clients
+   - `"k"` kills all clients
 
 **Combination Flags**: The `"r"` flag can be prepended to target flags like `"rf"`, `"rb"`, `"r1"`, and `"r5"` to perform both actions at once, avoiding the need for a dedicated refresh button. However, be aware that **refreshing slows down switches**. Unless performance doesn't matter to you, use combination flags sparingly.
 
 # Dependencies
 
-- [Kwin Compositor](https://github.com/KDE/kwin) *(comes with the [KDE Plasma Desktop Environment](https://kde.org/plasma-desktop/))*
-- The `curl` and `git` packages *(you already have these)*
+- [KDE Plasma](https://kde.org/plasma-desktop/) for KWin scripting *(technically just the [compositor](https://github.com/KDE/kwin) is needed)*
+- The [kdotool](https://github.com/jinliu/kdotool) package for window IDing *(installation instructions below)*
+- The `curl` and `git` packages for ease of installation
 
 # Installation
 
 1) Install `kdotool` with this console command (one line):
    - `curl -s -L https://github.com/jinliu/kdotool/releases/download/v0.2.2-pre/kdotool.tar.gz | sudo tar xf - -C /usr/local/bin/`
-2) Download the **EVE-min** repository with this console command:
+2) Download the **EVE-min** repository to Documents with this command:
    - `git clone https://github.com/chloroken/eve-min ~/Documents/`
-4) Use a text editor to open `~/Documents/eve-min/characters.txt` and add your characters
-   - The order is important. When refreshing "active characters", this order is used.
+4) Use a text editor to open `~/Documents/eve-min/characters.txt` to add characters
+   - The order is important. When refreshing "active characters", this order is used
 5) Proceed to the **Usage Guide** section below
 
 # Uninstallation
 
 1) Remove the entire `eve-min` directory
-2) In a terminal, run `sudo rm /usr/local/bin/kdotool`
+2) In a terminal, run:
+   - `sudo rm /usr/local/bin/kdotool`
 
 # Usage Guide
 
@@ -89,7 +90,7 @@ In KDE Plasma's `System Settings` → `Keyboard` → `Shortcuts`, bind the scrip
 
 ### Example shortcut ideas:
    1) One-button wonder:
-      - `bash -c '~/Documents/eve-min/switch.sh "rf"'` refreshes active characters & cycles forward
+      - `bash -c '~/Documents/eve-min/switch.sh "rf"'` refreshes active characters & cycles forward (slow)
    2) Targeted switching with manual refreshing:
       - `bash -c '~/Documents/eve-min/switch.sh "r"'` refreshes active characters
       - `bash -c '~/Documents/eve-min/switch.sh "1"'` switches to the first logged-in client
@@ -98,12 +99,14 @@ In KDE Plasma's `System Settings` → `Keyboard` → `Shortcuts`, bind the scrip
    3) Quick cycler with "main" button that also refreshes:
       - `bash -c '~/Documents/eve-min/switch.sh "f"'` cycles forward
       - `bash -c '~/Documents/eve-min/switch.sh "b"'` cycles backward
-      - `bash -c '~/Documents/eve-min/switch.sh "r1"'` switches to first char & refreshes clients
+      - `bash -c '~/Documents/eve-min/switch.sh "rm"'` switches to first char & minimizes all clients
 
 ### Example routine:
-   1) Log into your EVE Online characters
-   2) Use any shortcut with the `"r"` flag
-   3) Use your keybinds to switch between clients
+   1) Log into EVE Online with desired characters
+   2) Use any shortcut containing the `"r"` flag
+        - This "locks in" active characters based on the order supplied in `characters.txt`
+        - This is particularly useful when changing characters - keybinds will persist until a refresh
+   3) Use chosen shortcuts to switch between clients
 
 # To Do
 

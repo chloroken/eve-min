@@ -1,10 +1,10 @@
-# EVE-min - a flexible EVE client switcher
+# EVE-min - a flexible client-switcher
 
-**EVE-min** is a client-switcher for [KDE Plasma](https://kde.org/plasma-desktop/) designed to fully utilize [EVE Online's](https://www.eveonline.com/) throttling mechanics. It achieves this by minimizing inactive clients after switching using [KWin scripting](https://develop.kde.org/docs/plasma/kwin/) served via dbus for speed and responsiveness.
+**EVE-min** is a client-switcher for Linux's [KDE Plasma](https://kde.org/plasma-desktop/) designed to fully utilize [EVE Online's](https://www.eveonline.com/) throttling mechanics. It achieves this by minimizing inactive clients after switching using [KWin scripting](https://develop.kde.org/docs/plasma/kwin/) served via dbus for speed and responsiveness.
 
-This tool may be used as a simple "one-button cycle-switcher" for as few as two characters, but it really shines for those who frequently swap between different characters on one or more accounts. By supplying a list of character names (`characters.txt`) and invoking a refresh command (`"r"`) with a shortcut, a specific *client order* will be locked in — allowing consistent targeted switching, even if intra-client character swaps occur, and even in the login screen.
+This tool may be used as a simple "one-button cycle-switcher" for as few as two characters, but it really shines for those who have many characters across fewer accounts. By supplying a list of character names (`characters.txt`) and invoking a refresh command (`"r"`), a specific *client order* will be locked in — allowing consistent switching between many characters and clients, even in the login screen.
 
-This software is congruent with EVE's [Terms of Service](https://support.eveonline.com/hc/en-us/articles/8414770561948-EVE-Online-Terms-of-Service) because it just switches windows around.
+This software is congruent with EVE's [Terms of Service](https://support.eveonline.com/hc/en-us/articles/8414770561948-EVE-Online-Terms-of-Service) because no client is given any in-game actions.
 
 # EVE's Throttling Mechanics
 
@@ -22,17 +22,21 @@ On the other hand, minimizing a client will trigger both layers of throttling: "
 
 ### Demonstration (5 clients + max graphics)
 
-Without minimizing I use over 90% of the GPU while multiboxing:
+Without minimizing I use what feels like the whole GPU:
 
 <div align="center">
 
-![](https://i.imgur.com/WT68EQP.png)</div>
+![](https://i.imgur.com/WLiRVz2.png)
 
-With minimizing I use less than 30% of the GPU while multiboxing:
+*(1 active client, 4 unfocused, 0 minimized)*</div>
+
+With minimizing I use less than half of the GPU:
 
 <div align="center">
    
-![](https://i.imgur.com/NxriGDH.png)</div>
+![](https://i.imgur.com/Xo6U6Tr.png)
+
+*(1 active client, 0 unfocused, 4 minimized)*</div>
 
 # How It Works
 
@@ -59,13 +63,20 @@ With minimizing I use less than 30% of the GPU while multiboxing:
 
 1) Install `kdotool` with this console command (one line):
    - `curl -s -L https://github.com/jinliu/kdotool/releases/download/v0.2.2-pre/kdotool.tar.gz | sudo tar xf - -C /usr/local/bin/`
-2) Download the **EVE-min** repository to Documents with this command:
+2) Download the **EVE-min** repository to `~/Documents` with this command:
    - `git clone https://github.com/chloroken/eve-min ~/Documents/`
 4) Use a text editor to open `~/Documents/eve-min/characters.txt` to add characters
    - The order is important. When refreshing "active characters", this order is used
 5) Proceed to the **Usage Guide** section below
 
-# Uninstallation
+# Updating
+
+1) Back up your `characters.txt` file
+2) Remove the entire `eve-min` directory
+3) Clone the repo as in step 2 of **Installation**
+4) Add your `characters.txt` file back
+
+# Uninstallation / Updating
 
 1) Remove the entire `eve-min` directory
 2) In a terminal, run:

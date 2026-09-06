@@ -3,6 +3,34 @@
 # EVE client switcher for KDE. characters.txt is an optional priority list;
 # every other live character is appended in alphabetical order.
 
+show_help() {
+	cat <<EOF
+Usage: $(basename "${BASH_SOURCE[0]}") <action> [l]
+       $(basename "${BASH_SOURCE[0]}") --help
+
+Actions:
+  f         Switch to the next EVE client.
+  b         Switch to the previous EVE client.
+  NUMBER    Switch to a client by its one-based position (1 selects the first).
+  m         Minimize all detected EVE clients, excluding the launcher.
+  k         Kill all exefile.exe processes.
+  --help    Show this help. Also shown when no arguments are provided.
+
+Switching restores and activates the selected client and minimizes the others.
+Client order follows characters.txt, with unlisted clients appended alphabetically.
+
+Logging:
+  l         Enable logging to /tmp/eve-min.log. Combine with an action (lf, lm)
+            or pass separately (f l, m l). Used alone, refreshes the client list
+            and logs discovery without changing windows.
+EOF
+}
+
+if [[ $# -eq 0 || "${1:-}" == --help ]]; then
+	show_help
+	exit 0
+fi
+
 dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 clientlist="$dir/characters.txt"
 data="$dir/data"

@@ -5,7 +5,7 @@
 
 show_help() {
 	cat <<EOF
-Usage: $(basename "${BASH_SOURCE[0]}") <action> [l]
+Usage: $(basename "${BASH_SOURCE[0]}") <action> [-m] [l]
        $(basename "${BASH_SOURCE[0]}") --help
 
 Actions:
@@ -18,6 +18,10 @@ Actions:
 
 Switching restores and activates the selected client and minimizes the others.
 Client order follows characters.txt, with unlisted clients appended alphabetically.
+
+Options:
+  -m        Do not minimize other clients when switching (f -m, b -m, 1 -m).
+            Only valid with f, b, or NUMBER; may appear before or after the action.
 
 Logging:
   l         Enable logging to /tmp/eve-min.log. Combine with an action (lf, lm)
@@ -38,16 +42,37 @@ clientdata="$data/clients.txt"
 cycledata="$data/cycle.txt"
 # Window classes seen across native Wine, Steam, and Lutris launches.
 windowclasses=("exefile.exe" "steam_app_8500" "steam_app_default")
-flags="${1:-}"
-requested_flags="$flags"
+flags=""
+requested_flags="$*"
 logfile="/tmp/eve-min.log"
 logging_enabled=false
+minimize_others=true
 
-# Logging is opt-in. Accept l as part of the combined flag (lm, lf, etc.) or
-# as a separate second argument (m l), then remove it from the action flags.
-if [[ "$flags" == *l* || "${2:-}" == l ]]; then
+# Options can appear before or after the action.
+for argument in "$@"; do
+	case "$argument" in
+		--help) show_help; exit 0 ;;
+		-m) minimize_others=false ;;
+		l) logging_enabled=true ;;
+		*)
+			if [[ -n "$flags" ]]; then
+				printf 'Unexpected argument: %s\n' "$argument" >&2
+				exit 1
+			fi
+			flags="$argument"
+			;;
+	esac
+done
+
+# Logging also accepts combined flags (lm, lf, etc.).
+if [[ "$flags" == *l* ]]; then
 	logging_enabled=true
 	flags="${flags//l/}"
+fi
+
+if [[ "$minimize_others" == false && ! "$flags" =~ ^(f|b|[0-9]+)$ ]]; then
+	printf '%s\n' '-m requires a switching action: f, b, or NUMBER. See --help.' >&2
+	exit 1
 fi
 
 log_event() {
@@ -81,10 +106,11 @@ find_eve_windows() {
 				[[ -n "$window_id" && -z "${seen[$window_id]:-}" ]] || continue
 				seen["$window_id"]=1
 
-				# The launcher shares an EVE window class with game clients, but
-				# should never be included in switching or bulk minimization.
+				# The launcher and LogLite share an EVE window class with game
+				# clients, but should never be included in switching or bulk
+				# minimization.
 				title=$(kdotool getwindowname "$window_id" 2>/dev/null)
-				[[ "$title" == "EVE Launcher" ]] && continue
+				[[ "$title" == "EVE Launcher" || "$title" == "LogLite" ]] && continue
 
 				printf '%s\n' "$window_id"
 			done < <(kdotool search "$class_selector" "$windowclass" 2>/dev/null)
@@ -254,17 +280,30 @@ esac
 
 target="${clients[target_index]}"
 printf '%s\n' "$target_index" > "$cycledata"
-log_event "switching; active=${active_window:-none} target=$target index=$target_index"
+log_event "switching; active=${active_window:-none} target=$target index=$target_index minimize_others=$minimize_others"
 
-# Minimize the other live clients, then explicitly restore and activate the
-# target. Removing MINIMIZED is important: activation alone is not reliable.
-for window_id in "${clients[@]}"; do
-	if [[ "$window_id" != "$target" ]]; then
-		kdotool windowstate --remove above "$window_id"
-		kdotool windowminimize "$window_id"
-	fi
-done
+# Minimize other clients unless disabled with -m.
+if [[ "$minimize_others" == true ]]; then
+	minimized_count=0
+	failed_count=0
+	for window_id in "${clients[@]}"; do
+		if [[ "$window_id" != "$target" ]]; then
+			kdotool windowstate --remove above "$window_id"
+			if kdotool windowminimize "$window_id"; then
+				((minimized_count++))
+			else
+				command_status=$?
+				((failed_count++))
+				log_event "minimize failed; window=$window_id status=$command_status"
+			fi
+		fi
+	done
+	log_event "minimize complete; minimized=$minimized_count failed=$failed_count"
+else
+	log_event "minimize skipped; reason=-m other_clients_unchanged=true"
+fi
 
+# Explicitly restore the target: activation alone is not reliable.
 kdotool windowstate --remove minimized --add above "$target"
 if kdotool windowactivate "$target"; then
 	log_event "switch complete; target=$target"

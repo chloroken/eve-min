@@ -10,7 +10,7 @@ Unlike conventional client-switchers, targeted hotkeys in **EVE-min** don't swit
 
 ### PERFORMANCE BOOST
 
-Another focus of this tool is to fully utilize [EVE's throttling mechanics](#eve-online-throttling-mechanics). It achieves this by seamlessly minimizing inactive clients while switching. This offers a dramatic boost in performance, but also eliminates the ability to generate thumbnail previews. Since I don't use previews anyway, this is not a sacrifice.
+Another focus of this tool is to fully utilize [EVE's throttling mechanics](#eve-online-throttling-mechanics). Switching minimizes inactive clients by default. Add `-m` (for example, `f -m`) to leave other clients as they are. Minimizing inactive clients offers a dramatic boost in performance, but also eliminates the ability to generate thumbnail previews. Since I don't use previews anyway, this is not a sacrifice.
 
 ### PERFORMANT SWITCHING
 
@@ -61,9 +61,13 @@ With minimizing I use less than half of the GPU:
       - This command will look for the Nth active character
       - This uses the priority order from `characters.txt`, followed by unlisted characters alphabetically
    - `"m"` minimizes all clients
+   - `"-m"` disables minimization when switching (`"f" "-m"`, `"b" "-m"`, `"1" "-m"`)
+      - Without `-m`, switching restores and activates the selected client and minimizes the others
+      - May appear before or after the switching action; cannot be used with the standalone `m` or `k` actions
    - `"k"` kills all clients
    - `"l"` enables logging to `/tmp/eve-min.log` for that invocation
-      - Combine it with an action (`"lm"`, `"lk"`, `"lf"`) or pass it second (`"m" "l"`)
+      - Combine it with an action (`"lm"`, `"lk"`, `"lf"`) or pass it separately (`"m" "l"`, `"f" "-m" "l"`)
+   - `"--help"` displays usage and parameters; running without parameters also shows help
 
 # Dependencies
 

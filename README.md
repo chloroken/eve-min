@@ -1,157 +1,188 @@
-# EVE-min - a performant client-switcher
+# EVE-min
 
-**EVE-min** is a client-switcher for [EVE Online](https://www.eveonline.com/) built for Linux's [CachyOS](https://cachyos.org/) & [KDE Plasma](https://kde.org/plasma-desktop/) designed primarily for multiboxers who actively juggle many characters across fewer accounts. However, it can also act as a simple 'cycle-switcher' for less-complicated multiboxing setups. It does not generate thumbnail previews.
+A lightweight, portable client switcher for [EVE Online](https://www.eveonline.com/) on [KDE Plasma](https://kde.org/plasma-desktop/).
 
-This software is congruent with EVE's [Terms of Service](https://support.eveonline.com/hc/en-us/articles/8414770561948-EVE-Online-Terms-of-Service) because nothing here touches anything in game.
+It is built for multiboxers who juggle many characters across fewer accounts, but it also works as a simple cycle switcher for gigaboxers. It does not show thumbnail previews. It was developed on [CachyOS](https://cachyos.org/) and works on other Arch-based distros. Other distros need the equivalent packages.
 
-### DYNAMIC HOTKEYS
+EVE-min is two small files and a character list. There is no daemon, no tray icon and no background process: nothing runs between keypresses. Each hotkey starts a short bash script, which hands a few lines of KWin script to Plasma's window manager and exits. Many other switchers keep a program running the whole time, often drawing live thumbnails, which costs memory and GPU while you play.
 
-Unlike conventional client-switchers, targeted hotkeys in **EVE-min** don't switch between characters. Instead, hotkeys switch between active clients based on an order of character names you provide. The idea is for hotkeys to remain tight regardless of character selection or count. For example, if you've got characters 1, 4, and 7 logged in, the hotkeys would stay as 1, 2, and 3. If you log out of 7 and into 9, the hotkeys are still 1, 2, and 3.
+It is portable too: the folder can live anywhere, and deleting it uninstalls it. The only thing installed outside the folder is the small `kdotool` helper.
+It is in line with EVE's [Terms of Service](https://support.eveonline.com/hc/en-us/articles/8414770561948-EVE-Online-Terms-of-Service): it only moves and minimizes windows, and never reads from or sends input to the game.
 
-### PERFORMANCE BOOST
+## Dynamic hotkeys
 
-Another focus of this tool is to fully utilize [EVE's throttling mechanics](#eve-online-throttling-mechanics). It achieves this by seamlessly minimizing inactive clients while switching. This offers a dramatic boost in performance, but also eliminates the ability to generate thumbnail previews. Since I don't use previews anyway, this is not a sacrifice.
+Number hotkeys switch between logged-in clients, in the order of your character list, not between fixed characters. If characters 1, 4 and 7 are logged in, the hotkeys are 1, 2 and 3. Log out of 7 and into 9, and they are still 1, 2 and 3.
 
-### PERFORMANT SWITCHING
+## Minimizing for performance
 
-Because speed and responsiveness are important when multiboxing, this script uses [KWin scripts](https://develop.kde.org/docs/plasma/kwin/) served over dbus to actually manipulate the windows. This bypasses Plasma's frontend and performs our operations in a much faster environment.
+Every switch minimizes the other clients, which lets EVE fully throttle them (see [why minimizing matters](#why-minimizing-matters)). This is a large performance gain, at the cost of thumbnail previews.
 
-# EVE Online Throttling Mechanics
+## Fast switching
 
-### Out of Focus vs. Hidden
-Many players believe that if an EVE client's window is out of focus or in another virtual desktop/workspace, that window will be throttled for performance purposes. But if a window is out of focus but **not minimized**, it will only be partially throttled.
+Windows are moved by [KWin scripts](https://develop.kde.org/docs/plasma/kwin/) sent over D-Bus, so KWin itself does the work directly.
 
-On the other hand, minimizing a client will trigger both layers of throttling: "Not focused" and "Window hidden". When fully-throttled, an EVE client will consume virtually zero resources from the GPU. Therefore minimizing inactive windows dramatically boosts peformance while multiboxing.
+# How it works
 
-### Demonstration (5 clients + max graphics)
+`switch.sh` does nothing on its own: you run it with a flag, usually from a hotkey.
 
-Without minimizing I use what feels like the whole GPU:
+| Flag | What it does |
+| --- | --- |
+| `r` | Refresh: saves which characters from `characters.txt` are logged in, in that order. Other flags use this list. |
+| `1`, `2`, `3`… | Switch to the Nth client in the saved list. Numbers past the end of the list do nothing. |
+| `f` / `b` | Cycle forward / backward through the saved list, wrapping at the ends. |
+| `c` | Cycle through every open EVE window, ignoring `characters.txt` and the saved list. This includes logged-out clients and, for now, the EVE Launcher. |
+| `m` | Minimize all EVE windows (including the Launcher). |
+| `k` | Close all EVE clients (ends every `exefile.exe` process). |
 
-<div align="center">
-   
-![](https://i.imgur.com/WLiRVz2.png)
-   
-![](https://i.imgur.com/DNjdWlJ.png)
+Switching brings the chosen client to the front and minimizes every other EVE window except the Launcher.
 
-*(1 active client, 4 unfocused, 0 minimized)*
+Press `r` again whenever you log characters in or out. Until you do, the hotkeys keep the old list.
 
-</div>
+`r` can be put in front of `f`, `b` or a number (`rf`, `rb`, `r1`) to refresh and switch in one press. Refreshing slows the switch down, so use these sparingly.
 
-With minimizing I use less than half of the GPU:
-
-<div align="center">
-   
-![](https://i.imgur.com/Xo6U6Tr.png)
-
-![](https://i.imgur.com/RL25rqR.png)
-
-*(1 active client, 0 unfocused, 4 minimized)*
-
-</div>
-
-# How It Works
-
-**EVE-min** is a script that you can run as a command to manipulate your EVE clients. The script does nothing on its own and must be provided flags to indicate which behavior or combination of behaviors you'd like to enact. The flags are as follows:
-
-   - `"r"` refreshes active clients
-      - This command creates a list of currently-logged-in clients
-      - The list is then used by other commands
-   - `"f"` and `"b"` cycle forward and backward through clients
-   - `"1"`, `"3"`, and `"12"` target specific clients
-      - This command will look for the Nth active character
-      - This uses the order listed `characters.txt`
-   - `"m"` minimizes all clients
-   - `"k"` kills all clients
-
-**Combination Flags**: The `"r"` flag can be prepended to target flags like `"rf"`, `"rb"`, `"r1"`, and `"r5"` to perform both actions at once, avoiding the need for a dedicated refresh button. However, be aware that **refreshing slows down switches**. Unless performance doesn't matter to you, use combination flags sparingly.
+`f`/`b` and `c` each remember their own position. Number hotkeys don't move the `f`/`b` position. A flag the script doesn't recognise does nothing.
 
 # Dependencies
 
-- [KDE Plasma](https://kde.org/plasma-desktop/) for KWin scripting *(technically just the [compositor](https://github.com/KDE/kwin) is needed)*
-- The [qt5-tools](https://archlinux.org/packages/extra/x86_64/qt5-tools/) package for `qdbus` *(comes with KDE Plasma)*
-   - Install: `sudo pacman -S qt5-tools`
-- The [kdotool](https://github.com/jinliu/kdotool) package for window IDing *(easy installation instructions below)*
-   - Install (one-line): `curl -s -L https://github.com/jinliu/kdotool/releases/download/v0.2.3/kdotool-0.2.3-x86_64-unknown-linux-gnu.tar.gz | sudo tar xzf - -C /usr/local/bin/ kdotool`
+- [KDE Plasma](https://kde.org/plasma-desktop/), for KWin scripting (strictly, only the [KWin compositor](https://github.com/KDE/kwin) is needed).
+- `qdbus`, from the [qt5-tools](https://archlinux.org/packages/extra/x86_64/qt5-tools/) package. It may already be installed; check with `which qdbus`.
+
+  ```
+  sudo pacman -S qt5-tools
+  ```
+- [kdotool](https://github.com/jinliu/kdotool), for finding windows. This one-line install puts only the `kdotool` program in `/usr/local/bin`:
+
+  ```
+  curl -s -L https://github.com/jinliu/kdotool/releases/download/v0.2.3/kdotool-0.2.3-x86_64-unknown-linux-gnu.tar.gz | sudo tar xzf - -C /usr/local/bin/ kdotool
+  ```
 
 # Installation
-1) Install dependencies from above (qt5tools, kdotool)
-2) Download the **EVE-min** repository to `~/Documents` with these commands:
-   - `mkdir ~/Documents/eve-min`
-   - `git clone https://github.com/chloroken/eve-min ~/Documents/eve-min`
-3) Grant executable permission to the script with this command:
-   - `sudo chmod a+x ~/Documents/eve-min/switch.sh`
-4) Use a text editor to open `~/Documents/eve-min/characters.txt` to add characters
-5) If using Lutris instead of Steam, edit line 12 of `switch.sh` as commented
-6) Proceed to the **Usage Guide** section below
+
+1. Install the dependencies above.
+2. Download EVE-min. Any folder works. The examples in this README use `~/Documents/eve-min`.
+
+   ```
+   git clone https://github.com/chloroken/eve-min ~/Documents/eve-min
+   ```
+3. Make the script executable:
+
+   ```
+   chmod +x ~/Documents/eve-min/switch.sh
+   ```
+4. Create your character list from the example, then edit it:
+
+   ```
+   cd ~/Documents/eve-min
+   cp characters.example.txt characters.txt
+   ```
+
+   Put one character per line, written exactly as the window title (`EVE - Character Name`). The order of the lines is the order of your number hotkeys. Git ignores this file, so updates never overwrite it.
+5. If you use Lutris instead of Steam, change the `windowclass` line near the top of `switch.sh` to `steam_app_default`.
+6. Set up hotkeys (next section).
+
+# Hotkeys
+
+In `System Settings` → `Keyboard` → `Shortcuts`, choose `Add New` → `Command or Script`, give it a key, and use this command with the flag you want:
+
+```
+bash -c '~/Documents/eve-min/switch.sh 1'
+```
+
+Screenshots: [adding a new shortcut](https://i.imgur.com/OQn4WRL.png) · [defining the command and key](https://i.imgur.com/PJ1Zw2M.png)
+
+An example setup (mine):
+
+| Key | Flag | Does |
+| --- | --- | --- |
+| F1–F5 | `1`–`5` | Switch to client 1–5 |
+| F6 | `r` | Refresh the client list |
+| F7 | `m` | Minimize all clients |
+| F8 | `k` | Cycle all clients |
+| Ctrl + F8 | `k` | Close all clients |
+| Mouse forward / back | `f` / `b` | Cycle forward / backward |
+
+Day to day: log in your characters, press `r` once, then switch. Press `r` again after logging characters in or out.
+
+# Plasma settings worth knowing
+
+EVE-min only switches and minimizes. Plasma itself decides how windows animate, where they open and how they stack, and a few settings make a big difference. None of it is required, but it's worth a look.
+
+## Turn off the minimize animation
+
+Every switch minimizes a client, so a minimize animation adds delay to every keypress. In `System Settings` → `Appearance & Style` → `Animations`, set `Window minimize` to `None`, or drag `Global animation speed` to `Instant` to turn off all animations.
+
+## Window rules
+
+Window rules (`System Settings` → `Apps & Windows` → `Window Management` → `Window Rules`) set size, position, fullscreen, stacking and more for matching windows. They apply automatically, so the script doesn't have to.
+
+EVE windows all share the window class `steam_app_8500` (`steam_app_default` under Lutris), but their titles tell them apart:
+
+| Window | Title | Title match in a rule |
+| --- | --- | --- |
+| Launcher | `EVE Launcher` | Exact match `EVE Launcher` |
+| Logged-out client (login or character select) | `EVE` | Exact match `EVE` |
+| Logged-in client | `EVE - Character Name` | Substring match `EVE -` |
+
+My rules, as an example of what's possible. Don't copy them blindly; experiment with your own:
+
+| Rule | Matches | Settings |
+| --- | --- | --- |
+| EVE Launcher | Exact title `EVE Launcher`, normal windows | Size forced to 400 × 775 |
+| EVE Clients (logged out) | Exact title `EVE` | Minimized: apply initially, so new clients open out of the way |
+| EVE Clients (logged in) | Title containing `EVE -` | Position forced to the same spot on screen, fullscreen forced, kept below other windows |
+
+Tips:
+
+- Use `Detect Window Properties` in the rule editor and click an EVE window to fill in its class and title.
+- A `Force` setting can't be changed by anything else, including this script. If you force a property the script also sets (minimized, keep above, keep below), test that switching still behaves the way you want.
+
+# Why minimizing matters
+
+A client that is out of focus, or on another virtual desktop, is only partly throttled if it isn't minimized. Minimizing triggers both of EVE's throttling layers, "not focused" and "window hidden", and a fully throttled client uses almost no GPU.
+
+Test with 5 clients at maximum graphics settings:
+
+| Setup | GPU use | Screenshots |
+| --- | --- | --- |
+| 1 active, 4 unfocused, 0 minimized | Close to the whole GPU | [1](https://i.imgur.com/WLiRVz2.png) · [2](https://i.imgur.com/DNjdWlJ.png) |
+| 1 active, 0 unfocused, 4 minimized | Less than half the GPU | [1](https://i.imgur.com/Xo6U6Tr.png) · [2](https://i.imgur.com/RL25rqR.png) |
+
 # Updating
 
-1) Back up your `characters.txt` file
-2) Remove the entire `eve-min` directory
-3) Continue from [step 2](#installation) above
-4) Replace the new `characters.txt`with your backup
+From inside the EVE-min folder:
+
+```
+cd ~/Documents/eve-min
+git pull
+```
+
+Your `characters.txt` and the `data` folder are ignored by git, so updating never touches them.
+
+## Upgrading from v1.0 (before December 2026)
+
+The repository's history was cleaned up in December 2026, so older copies can't `git pull`. Reinstall once:
+
+1. Copy your `characters.txt` somewhere safe.
+2. Delete the `eve-min` folder.
+3. Follow [Installation](#installation) from step 2, then put your `characters.txt` back.
+
+If you keep the same folder, your hotkeys keep working. The old version is still available as the [v1.0 release](https://github.com/chloroken/eve-min/releases/tag/v1.0).
 
 # Uninstall
 
-1) Remove the entire `eve-min` directory
-2) To remove `kdotool`, in a terminal run:
-   - `sudo rm /usr/local/bin/kdotool`
-3) Leave `qt5-tools` unless you know you don't need it
+1. Delete the `eve-min` folder.
+2. Remove `kdotool`:
 
-# Usage Guide
+   ```
+   sudo rm /usr/local/bin/kdotool
+   ```
+3. Leave `qt5-tools` unless you know you don't need it.
+4. Remove your EVE-min hotkeys and any EVE window rules you made.
 
-### Setting up Shortcuts
+# To do
 
-In KDE Plasma's `System Settings` → `Keyboard` → `Shortcuts`, bind the scripts with the following format:
-   - `bash -c '~/Documents/eve-min/switch.sh "<flag>"'`
-   - Replace `<flag>` with the desired flag from the How It Works section above
-<div align="center">
-   
-*Adding a new shortcut:*
 
-![](https://i.imgur.com/OQn4WRL.png)
-
-*Defining the shortcut command & keybind:*
-
-![](https://i.imgur.com/PJ1Zw2M.png)
-
-</div>
-
-### Example shortcut ideas:
-   1) One-button wonder:
-      - `bash -c '~/Documents/eve-min/switch.sh "rf"'` refreshes active characters & cycles forward
-      - NOTE: Combining "r" with another flag **makes switching slower**. Other setups are more ideal.
-   2) Targeted switching (my setup):
-      - F1: `bash -c '~/Documents/eve-min/switch.sh "1"'` switches to first client
-      - F2: `bash -c '~/Documents/eve-min/switch.sh "2"'` switches to second client
-      - F3: `bash -c '~/Documents/eve-min/switch.sh "3"'` switches to third client
-      - F4: `bash -c '~/Documents/eve-min/switch.sh "4"'` switches to fourth client
-      - F5: `bash -c '~/Documents/eve-min/switch.sh "5"'` switches to fifth client
-      - F6: `bash -c '~/Documents/eve-min/switch.sh "r"'` refreshes active clients
-      - F7: `bash -c '~/Documents/eve-min/switch.sh "m"'` minimizes all clients
-      - F8: `bash -c '~/Documents/eve-min/switch.sh "k"'` kills all clients
-   3) Quick cycler:
-      - Mouse Forward: `bash -c '~/Documents/eve-min/switch.sh "f"'` cycles forward
-      - Mouse Back: `bash -c '~/Documents/eve-min/switch.sh "b"'` cycles backward
-      - Capslock: `bash -c '~/Documents/eve-min/switch.sh "r"'` refreshes active clients
-
-### Example routine:
-   1) Log into EVE Online with desired characters
-   2) Use any shortcut containing the `"r"` flag
-        - This "locks in" active characters based on the order supplied in `characters.txt`
-        - This is particularly useful when changing characters - keybinds will persist until a refresh
-   3) Use chosen shortcuts to switch between clients
-
-# To Do
-
-1) ~~Cycle script~~
-2) ~~Blocklist (for launcher or other purposes)~~
-3) ~~Add `kdotool` to `$path`~~
-4) ~~Create an installation script that pulls `kdotool`~~
-5) ~~Allow for higher-count targeted switching (stops at 9 now)~~
-6) ~~Add `"m"` flag to minimize all clients~~
-7) ~~Add `"k"` flag to kill all clients~~
-8) ~~Refactor using dbus for speed~~
-9) ~~Fix cycling issues~~
-10) Have target switches adjust cycle index
-11) Remove kdotool as a depedency altogether
-12) Make dbus interaction distro agnostic
+- Have number hotkeys update the `f`/`b` position
+- Remove `kdotool` as a dependency
+- Make the D-Bus calls work across distros
+- Keep the EVE Launcher out of the `c` cycle

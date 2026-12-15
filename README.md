@@ -7,6 +7,7 @@ It is built for multiboxers who juggle many characters across fewer accounts, bu
 EVE-min is two small files and a character list. There is no daemon, no tray icon and no background process: nothing runs between keypresses. Each hotkey starts a short bash script, which hands a few lines of KWin script to Plasma's window manager and exits. Many other switchers keep a program running the whole time, often drawing live thumbnails, which costs memory and GPU while you play.
 
 It is portable too: the folder can live anywhere, and deleting it uninstalls it. The only thing installed outside the folder is the small `kdotool` helper.
+
 It is in line with EVE's [Terms of Service](https://support.eveonline.com/hc/en-us/articles/8414770561948-EVE-Online-Terms-of-Service): it only moves and minimizes windows, and never reads from or sends input to the game.
 
 ## Dynamic hotkeys
@@ -97,7 +98,7 @@ An example setup (mine):
 | F1–F5 | `1`–`5` | Switch to client 1–5 |
 | F6 | `r` | Refresh the client list |
 | F7 | `m` | Minimize all clients |
-| F8 | `k` | Cycle all clients |
+| F8 | `c` | Cycle all clients |
 | Ctrl + F8 | `k` | Close all clients |
 | Mouse forward / back | `f` / `b` | Cycle forward / backward |
 
